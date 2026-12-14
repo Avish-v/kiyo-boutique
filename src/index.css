@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --color-burgundy: #713B43;
+  --color-burgundy-deep: #4C282F;
+  --color-burgundy-soft: #8A4F58;
+  --color-champagne: #E9DCC8;
+  --color-champagne-warm: #DFCCB0;
+  --color-ivory: #F9F5EF;
+  --color-ivory-pure: #FDFBF7;
+  --color-ink: #2C1E21;
+  --color-muted: #766366;
+  --font-display: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  --burgundy: #713B43;
+  --burgundy-deep: #4C282F;
+  --burgundy-muted: #8E5B62;
+  --champagne: #E9DCC8;
+  --champagne-border: #D9C8B0;
+  --ivory: #F9F5EF;
+  --ivory-card: #FCF9F4;
+  --ink: #2C1E21;
+  --muted: #766366;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 88px;
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Native <dialog> scroll containment per modern-web-guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(44, 30, 33, 0.56);
+  backdrop-filter: blur(6px);
+}
+
+/* Custom subtle editorial scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbb69e;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--burgundy);
+}
+
+/* Hero CSS silk fallback animation */
+@keyframes kiyoSilkDriftA {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(22deg) scale(1);
+  }
+  100% {
+    transform: translate3d(-4%, 6%, 0) rotate(34deg) scale(1.08);
+  }
+}
+
+@keyframes kiyoSilkDriftB {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-18deg) scale(1.04);
+  }
+  100% {
+    transform: translate3d(5%, -5%, 0) rotate(-6deg) scale(0.96);
+  }
+}
+
+.kiyo-silk-fallback-a {
+  animation: kiyoSilkDriftA 13s ease-in-out infinite alternate;
+}
+
+.kiyo-silk-fallback-b {
+  animation: kiyoSilkDriftB 16s ease-in-out infinite alternate;
+}
+
+/* Elegant scrollbar hide for horizontal category rails */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

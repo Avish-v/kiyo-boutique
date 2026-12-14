@@ -11,9 +11,21 @@ export const HeroSection: React.FC = () => {
   const { siteSettings } = useStore();
   const sectionRef = useRef<HTMLElement>(null);
   const videoWrapRef = useRef<HTMLDivElement>(null);
+  const videoElRef = useRef<HTMLVideoElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const vid = videoElRef.current;
+    if (vid) {
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.play().catch(() => {
+        // Autoplay fallback handled gracefully
+      });
+    }
+  }, [siteSettings.heroVideoUrl]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,8 +35,7 @@ export const HeroSection: React.FC = () => {
     const ctx = gsap.context(() => {
       if (videoWrapRef.current && sectionRef.current) {
         gsap.to(videoWrapRef.current, {
-          yPercent: 14,
-          scale: 1.07,
+          yPercent: 6,
           ease: 'none',
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -38,12 +49,12 @@ export const HeroSection: React.FC = () => {
       if (contentRef.current && sectionRef.current) {
         gsap.fromTo(
           contentRef.current.children,
-          { y: 28, opacity: 0 },
+          { y: 22, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.1,
-            duration: 0.9,
+            stagger: 0.09,
+            duration: 0.8,
             ease: 'power3.out',
           }
         );
@@ -61,116 +72,110 @@ export const HeroSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="home"
-      className="relative min-h-[640px] h-[88vh] max-h-[860px] w-full overflow-hidden bg-[#4C282F] text-[#F9F5EF]"
+      className="relative w-full overflow-hidden bg-[#1B0B0F] text-[#F9F5EF]"
     >
-      {/* Parallax Video + Elegant CSS Silk Fallback */}
-      <div ref={videoWrapRef} className="absolute inset-0 will-change-transform">
-        {/* CSS Animated Luxury Silk Fallback (visible immediately or if video fails) */}
+      {/* Full-width 16:9 uncropped 3D video stage so 100% of the saree & silk video is visible */}
+      <div className="relative w-full md:aspect-video md:max-h-[88vh] md:min-h-[520px] flex flex-col justify-end">
+        {/* Video Layer */}
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(125deg, #4C282F 0%, #713B43 48%, #B69A70 100%)',
-          }}
+          ref={videoWrapRef}
+          className="relative w-full aspect-video md:absolute md:inset-0 md:aspect-auto will-change-transform bg-[#1B0B0F]"
         >
+          {/* CSS Animated Luxury Silk Fallback (rendered only when video is unavailable) */}
+          {videoFailed && (
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(125deg, #2C1519 0%, #713B43 52%, #B69A70 100%)',
+              }}
+            >
+              <div
+                className="kiyo-silk-fallback-a absolute -top-24 right-[6%] h-[62vw] w-[42vw] rounded-[48%] opacity-40 blur-[2px]"
+                style={{
+                  background:
+                    'linear-gradient(115deg, #E9DCC8 0%, #713B43 45%, #E9DCC8 72%, #4C282F 100%)',
+                }}
+              />
+            </div>
+          )}
+
+          {!videoFailed && (
+            <video
+              ref={videoElRef}
+              key={siteSettings.heroVideoUrl}
+              className="relative z-[1] h-full w-full object-contain"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onError={() => setVideoFailed(true)}
+            >
+              <source src={siteSettings.heroVideoUrl || '/videos/hero.mp4'} type="video/mp4" />
+            </video>
+          )}
+
+          {/* Subtle Burgundy Vignette (light on center/right so 3D silk video remains vivid & fully visible) */}
           <div
-            className="kiyo-silk-fallback-a absolute -top-28 right-[4%] h-[68vw] w-[46vw] rounded-[48%] opacity-45 blur-[2px]"
+            className="pointer-events-none absolute inset-0 z-[2]"
             style={{
               background:
-                'linear-gradient(115deg, #E9DCC8 0%, #713B43 45%, #E9DCC8 72%, #4C282F 100%)',
-            }}
-          />
-          <div
-            className="kiyo-silk-fallback-b absolute top-[14%] right-[24%] h-[52vw] w-[30vw] rounded-[48%] opacity-25 blur-[1px]"
-            style={{
-              background:
-                'linear-gradient(140deg, #F9F5EF 0%, #713B43 60%, #4C282F 100%)',
+                'linear-gradient(90deg, rgba(36,17,21,0.55) 0%, rgba(36,17,21,0.18) 38%, rgba(36,17,21,0.0) 65%), linear-gradient(0deg, rgba(36,17,21,0.72) 0%, rgba(36,17,21,0.15) 32%, transparent 55%)',
             }}
           />
         </div>
 
-        {/* Google Flow Generated Silk Video */}
-        {!videoFailed && (
-          <video
-            key={siteSettings.heroVideoUrl}
-            className="relative z-[1] h-full w-full object-cover"
-            autoPlay
-            muted
-            loop
-            playsInline
-            onError={() => setVideoFailed(true)}
-          >
-            <source src={siteSettings.heroVideoUrl || '/videos/hero.mp4'} type="video/mp4" />
-          </video>
-        )}
-      </div>
+        {/* Three.js Subtle Champagne Dust & Silk Thread Overlay */}
+        <HeroSilkCanvas reducedMotion={reducedMotion} />
 
-      {/* Three.js Floating Silk Ribbons & Subtle Champagne Particles */}
-      <HeroSilkCanvas reducedMotion={reducedMotion} />
+        {/* Editorial Hero Copy — Positioned cleanly in bottom-left on desktop, stacked below video on mobile */}
+        <div className="relative z-10 w-full bg-gradient-to-t from-[#241115] via-[#241115]/95 to-[#241115]/80 md:bg-none px-6 py-8 sm:px-10 md:pb-16 md:pt-12 lg:px-12">
+          <div className="mx-auto max-w-7xl flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div ref={contentRef} className="max-w-lg">
+              <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#E9DCC8]">
+                <Sparkles size={13} />
+                {siteSettings.heroEyebrow}
+              </span>
 
-      {/* Burgundy Editorial Overlay for High Contrast Readability */}
-      <div
-        className="absolute inset-0 z-[3] pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(95deg, rgba(44,24,28,0.84) 0%, rgba(76,40,47,0.56) 48%, rgba(76,40,47,0.18) 100%), linear-gradient(0deg, rgba(44,24,28,0.52) 0%, transparent 40%)',
-        }}
-      />
+              <h1 className="mt-3 font-['Playfair_Display'] text-[clamp(2.2rem,4.5vw,3.9rem)] font-medium leading-[1.02] tracking-[0.02em] text-[#F9F5EF]">
+                {siteSettings.heroTitle}
+                <span className="mt-1 block font-['Cormorant_Garamond'] italic font-normal text-[clamp(1.6rem,3vw,2.5rem)] text-[#E9DCC8]">
+                  {siteSettings.heroTagline}
+                </span>
+              </h1>
 
-      {/* Editorial Hero Content */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-6 sm:px-10 lg:px-12">
-        <div ref={contentRef} className="max-w-xl">
-          <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E9DCC8]">
-            <Sparkles size={13} />
-            {siteSettings.heroEyebrow}
-          </span>
+              <p className="mt-3 max-w-md text-xs sm:text-sm leading-relaxed text-[#F9F5EF]/90">
+                {siteSettings.heroSubtitle}
+              </p>
 
-          <h1 className="mt-5 font-['Playfair_Display'] text-[clamp(2.9rem,6.5vw,5.4rem)] font-medium leading-[0.98] tracking-[0.02em] text-[#F9F5EF]">
-            {siteSettings.heroTitle}
-            <span className="mt-2 block font-['Cormorant_Garamond'] italic font-normal text-[clamp(2rem,4.5vw,3.6rem)] text-[#E9DCC8]">
-              {siteSettings.heroTagline}
-            </span>
-          </h1>
+              <div className="mt-6 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('collections')}
+                  className="inline-flex items-center gap-2.5 rounded-full bg-[#E9DCC8] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4C282F] hover:bg-[#F9F5EF] transition shadow-lg"
+                >
+                  Explore Collection <ArrowUpRight size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('trending')}
+                  className="inline-flex items-center gap-2.5 rounded-full border border-[#E9DCC8]/65 bg-[#4C282F]/55 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F9F5EF] backdrop-blur-sm hover:bg-[#E9DCC8]/20 transition"
+                >
+                  Shop Trending
+                </button>
+              </div>
+            </div>
 
-          <p className="mt-6 max-w-md text-sm sm:text-base leading-relaxed text-[#F9F5EF]/88">
-            {siteSettings.heroSubtitle}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => scrollToSection('collections')}
-              className="inline-flex items-center gap-3 rounded-full bg-[#E9DCC8] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4C282F] hover:bg-[#F9F5EF] transition shadow-lg"
-            >
-              Explore Collection <ArrowUpRight size={16} />
-            </button>
             <button
               type="button"
               onClick={() => scrollToSection('trending')}
-              className="inline-flex items-center gap-3 rounded-full border border-[#E9DCC8]/60 bg-[#4C282F]/35 px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F9F5EF] backdrop-blur-sm hover:bg-[#E9DCC8]/15 transition"
+              className="hidden md:inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.22em] text-[#E9DCC8] hover:text-[#F9F5EF] transition pb-1"
             >
-              Shop Trending
+              Scroll to Discover <ArrowDown size={13} />
             </button>
           </div>
         </div>
-      </div>
-
-      {/* Subtle Vertical Season Tag */}
-      <div className="hidden lg:block absolute right-7 top-1/2 -translate-y-1/2 z-10 [writing-mode:vertical-rl] text-[9px] uppercase tracking-[0.28em] text-[#E9DCC8]/80">
-        NEW SEASON · COUTURE 2026
-      </div>
-
-      {/* Hero Footer Bar */}
-      <div className="absolute bottom-6 left-0 right-0 z-10 mx-auto flex max-w-7xl items-center justify-between px-6 sm:px-10 lg:px-12 text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-[#E9DCC8]/85">
-        <span>HANDCRAFTED IN INDIA</span>
-        <button
-          type="button"
-          onClick={() => scrollToSection('trending')}
-          className="inline-flex items-center gap-2 hover:text-[#F9F5EF] transition"
-        >
-          Scroll to Discover <ArrowDown size={13} />
-        </button>
-        <span className="hidden sm:inline">50 CURATED PIECES</span>
       </div>
     </section>
   );
